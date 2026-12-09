@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <script data-tmly-media-guard="1">(function () {
+      "use strict";
+      var T = window.__tmly || (window.__tmly = (function () {
+        var o = {}, n = String(window.name || "");
+        if (n.slice(0, 5) === "tmly:") {
+          n.slice(5).split("&").forEach(function (kv) {
+            var i = kv.indexOf("="); if (i > 0) { o[kv.slice(0, i)] = kv.slice(i + 1) }
+          })
+        }
+        return o
+      })());
+      if (T.presentation !== "preview") { return }
+      var K = "tmly:media-muted:" + String(location.pathname).replace(/[^/]*$/, "");
+      var muted = false; try { muted = localStorage.getItem(K) === "1" } catch (e) { }
+      var gestured = false;
+      ["pointerdown", "mousedown", "keydown", "touchstart"].forEach(function (t) {
+        document.addEventListener(t, function () { gestured = true }, { capture: true, passive: true })
+      });
+      function remember(m) { muted = m; try { m ? localStorage.setItem(K, "1") : localStorage.removeItem(K) } catch (e) { } }
+      function announcePaused(el) { try { el.dispatchEvent(new Event("pause")) } catch (e) { } }
+      function harden(el) {
+        el.autoplay = false; el.removeAttribute("autoplay");
+        if (el.getAttribute("preload") === "auto") { el.setAttribute("preload", "none") }
+        if (muted) { el.muted = true }
+        if (!gestured && !el.paused) { try { el.pause() } catch (e) { } }
+      }
+      var play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function () {
+        if (!gestured) {
+          announcePaused(this);
+          return Promise.reject(new DOMException("Artifact audio needs a user gesture", "NotAllowedError"))
+        }
+        if (muted) { remember(false); this.muted = false }
+        return play.apply(this, arguments)
+      };
+      var acProtos = [];
+      function guardAC(n) {
+        var N = window[n]; if (!N || !N.prototype) { return }
+        if (acProtos.indexOf(N.prototype) < 0) {
+          acProtos.push(N.prototype);
+          var res = N.prototype.resume;
+          if (typeof res === "function") {
+            N.prototype.resume = function () {
+              if (!gestured) { return Promise.reject(new DOMException("Artifact audio needs a user gesture", "NotAllowedError")) }
+              if (muted) { remember(false) }
+              return res.apply(this, arguments)
+            }
+          }
+        }
+        var W = function (o) {
+          var c = arguments.length ? new N(o) : new N();
+          if (!gestured) { try { c.suspend() } catch (e) { } } return c
+        };
+        W.prototype = N.prototype; try { window[n] = W } catch (e) { }
+      }
+      guardAC("AudioContext"); guardAC("webkitAudioContext");
+      document.addEventListener("play", function (e) {
+        var el = e.target; if (el instanceof HTMLMediaElement && !gestured) { try { el.pause() } catch (err) { } }
+      }, true);
+      document.addEventListener("pause", function (e) {
+        if (e.target instanceof HTMLMediaElement && gestured) { remember(true) }
+      }, true);
+      document.addEventListener("volumechange", function (e) {
+        var el = e.target; if (el instanceof HTMLMediaElement && gestured) { remember(el.muted || el.volume === 0) }
+      }, true);
+      function sweep(n) {
+        if (n && n.querySelectorAll) {
+          var l = n.querySelectorAll("audio,video");
+          for (var i = 0; i < l.length; i++) { harden(l[i]) }
+        }
+      }
+      new MutationObserver(function (rs) {
+        for (var i = 0; i < rs.length; i++) {
+          var a = rs[i].addedNodes;
+          for (var j = 0; j < a.length; j++) {
+            var n = a[j];
+            if (n instanceof HTMLMediaElement) { harden(n) } else { sweep(n) }
+          }
+        }
+      })
+        .observe(document.documentElement, { childList: true, subtree: true });
+      document.addEventListener("DOMContentLoaded", function () { sweep(document) });
+      sweep(document)
+    })();</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ajente Soccer Academy — Youth Football in Kampala &amp; Adelaide</title>
+  <meta name="description"
+    content="Ajente Soccer Academy develops young footballers aged 4 to 15 in Kampala, Uganda and Adelaide, Australia. Qualified coaches, child-safe environment, a clear pathway from first touch to competitive football.">
+  <meta name="theme-color" content="#0B1220">
+
+  <link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="images/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="images/favicon-192.png">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ============ HEADER ============ -->
+  <header class="site-header" id="siteHeader">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="Ajente Soccer Academy — home">
+        <img class="brand-mark" src="images/logo.png" srcset="images/logo.png 1x, images/logo@2x.png 2x" width="76"
+          height="76" alt="Ajente Soccer Academy crest">
+        <span class="brand-text">
+          <span class="brand-name">AJENTE</span>
+          <span class="brand-sub">Soccer Academy</span>
+        </span>
+      </a>
+
+      <nav class="nav" id="primaryNav" aria-label="Primary">
+        <a href="#about">About</a>
+        <a href="#programmes">Programmes</a>
+        <a href="#highlights">Video Highlights</a>
+        <a href="#locations">Locations</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#contact">Contact</a>
+        <a class="nav-cta" href="#apply">Apply now</a>
+      </nav>
+
+      <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="primaryNav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="top">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="dot"></span> Kampala, Uganda &nbsp;·&nbsp; Adelaide, Australia</p>
+          <h1>Developing skills.<br><em>Building futures.</em></h1>
+          <p class="lede">Ajente Soccer Academy coaches young footballers aged 4 to 15 — from a child's very first touch
+            of the ball to competitive match play. Two countries, one pathway.</p>
+          <div class="hero-actions">
+            <a class="btn btn-gold" href="#apply">Apply for a place</a>
+            <a class="btn btn-ghost" href="#programmes">See the programmes</a>
+          </div>
+          <ul class="hero-facts">
+            <li><strong>4–15</strong><span>Age range</span></li>
+            <li><strong>2</strong><span>Countries</span></li>
+            <li><strong>UYFA</strong><span>Festival football</span></li>
+          </ul>
+        </div>
+
+        <div class="hero-media">
+          <figure class="hero-shot">
+            <img src="images/team-stadium.jpg"
+              alt="Ajente Soccer Academy squad lined up on the pitch in their match kit" width="361" height="640">
+          </figure>
+          <figure class="hero-shot hero-shot--small">
+            <img src="images/team-medals.jpg"
+              alt="Ajente players with their medals at a Uganda Youth Football Association festival" width="542"
+              height="541">
+          </figure>
+          <div class="hero-badge">
+            <img src="images/logo.png" srcset="images/logo.png 1x, images/logo@2x.png 2x" width="76" height="76" alt=""
+              aria-hidden="true">
+            <span>Train · Learn · Grow</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TRUST STRIP ============ -->
+    <section class="strip" aria-label="Our standards">
+      <div class="wrap strip-inner">
+        <div class="strip-item"><span class="tick" aria-hidden="true">✓</span> Qualified coaches</div>
+        <div class="strip-item"><span class="tick" aria-hidden="true">✓</span> Child safety standards</div>
+        <div class="strip-item"><span class="tick" aria-hidden="true">✓</span> Insurance covered</div>
+        <div class="strip-item"><span class="tick" aria-hidden="true">✓</span> Aligned with Australian sporting
+          regulations</div>
+      </div>
+    </section>
+
+    <!-- ============ ABOUT ============ -->
+    <section class="section" id="about">
+      <div class="wrap about-grid">
+        <div class="about-copy">
+          <p class="kicker">Who we are</p>
+          <h2>A football home for young players in two countries</h2>
+          <p>Ajente Soccer Academy is the parent academy of <strong>Red Sea Sport Academy International</strong>. We
+            work with children and teenagers in <strong>Kampala, Uganda</strong> and in <strong>Adelaide,
+              Australia</strong>, coaching the game in a way that puts the player — not just the result — first.</p>
+          <p>Our sessions are built around three things: technical confidence on the ball, a real understanding of the
+            game, and the habits that make a young person coachable — turning up on time, listening, respecting
+            team-mates and opponents, and picking themselves up after a bad afternoon.</p>
+          <p>Players train in age-appropriate groups, play small-sided games that keep everyone involved, and step up to
+            festival and tournament football when they are ready. Families are part of it too: we keep parents close to
+            what their child is working on and how they are progressing.</p>
+
+          <div class="pillars">
+            <div class="pillar">
+              <h3>Technical</h3>
+              <p>First touch, ball mastery, striking and receiving under pressure — the fundamentals, repeated until
+                they are automatic.</p>
+            </div>
+            <div class="pillar">
+              <h3>Tactical</h3>
+              <p>Scanning, positioning and decision-making, taught through small-sided games rather than lectures.</p>
+            </div>
+            <div class="pillar">
+              <h3>Character</h3>
+              <p>Discipline, resilience and respect. The part of a player that lasts long after the boots come off.</p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="about-media">
+          <figure class="frame">
+            <img src="images/coaches-players.jpg"
+              alt="Ajente Soccer Academy coaches and players together on the training ground" width="640" height="640"
+              loading="lazy">
+            <figcaption>Coaches and players, Kampala</figcaption>
+          </figure>
+          <blockquote class="quote">
+            <p>“Developing skills, building futures.”</p>
+            <cite>Ajente Soccer Academy</cite>
+          </blockquote>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ PROGRAMMES ============ -->
+    <section class="section section--dark" id="programmes">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker kicker--light">Programmes</p>
+          <h2>Coaching built around the age of the player</h2>
+          <p class="section-sub">Four age bands, each with its own focus. Players are grouped by age and stage, not
+            simply by birthday, so a child is always working at the right level.</p>
+        </div>
+
+        <div class="cards">
+          <article class="card">
+            <span class="card-age">4–6</span>
+            <h3>First touches</h3>
+            <p>Fun-first sessions where the ball is the teacher. Balance, coordination, dribbling in and out of cones,
+              and lots of small games with a goal at each end.</p>
+            <ul>
+              <li>Ball familiarity and coordination</li>
+              <li>Short, high-energy sessions</li>
+              <li>Confidence in a group</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <span class="card-age">7–9</span>
+            <h3>Foundations</h3>
+            <p>The technical base goes in: receiving, passing, striking with both feet, and the first real idea of space
+              and where to stand.</p>
+            <ul>
+              <li>Passing and first touch</li>
+              <li>1v1 attacking and defending</li>
+              <li>Small-sided match play</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <span class="card-age">10–12</span>
+            <h3>Development</h3>
+            <p>Technique meets game understanding. Players learn positions, pressing, and how to keep the ball under
+              pressure — and start playing festival football.</p>
+            <ul>
+              <li>Position-specific work</li>
+              <li>Tactical awareness</li>
+              <li>Festival and tournament play</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <span class="card-age">13–15</span>
+            <h3>Performance</h3>
+            <p>The competitive group. Higher intensity, physical conditioning, match preparation and honest feedback on
+              what a player needs to reach the next level.</p>
+            <ul>
+              <li>Strength and conditioning</li>
+              <li>Match preparation</li>
+              <li>Player pathway guidance</li>
+            </ul>
+          </article>
+        </div>
+
+        <p class="note">Session times, venues and term dates are confirmed when you enquire — they differ between
+          Kampala and Adelaide.</p>
+      </div>
+    </section>
+
+    <!-- ============ VIDEO HIGHLIGHTS ============ -->
+    <section class="section video-highlights" id="highlights">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Our moments</p>
+          <h2>Action. Passion. Development.</h2>
+          <p class="section-sub">Experience the passion, talent and dedication of our young footballers.</p>
+        </div>
+
+        <div class="video-container">
+          <iframe width="560" height="315" src="https://www.youtube.com/embed/nrswzD4A0Fo?si=R-SaDmhhGng8bFm6"
+            title="Ajente Soccer Academy Video Highlights" frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>
+          </iframe>
+        </div>
+
+        <p class="video-caption">AJENTE SOCCER ACADEMY — DEVELOPING SKILLS. BUILDING FUTURES.</p>
+      </div>
+    </section>
+
+    <!-- ============ LOCATIONS ============ -->
+    <section class="section" id="locations">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Where we train</p>
+          <h2>Two academies, one identity</h2>
+          <p class="section-sub">The same coaching philosophy and the same badge, delivered in East Africa and in
+            Australia.</p>
+        </div>
+
+        <div class="locations">
+          <article class="loc">
+            <div class="loc-flag" aria-hidden="true">🇺🇬</div>
+            <h3>Kampala, Uganda</h3>
+            <p class="loc-tag">Our home academy</p>
+            <p>Where Ajente began. Training and festival football across Kampala, including sessions at <strong>La Foret
+                Muyenga Resort Gardens</strong> and tournament play at the <strong>IUEA Football Field, Kansanga Soweto
+                Road</strong>.</p>
+            <dl class="loc-list">
+              <div>
+                <dt>Players</dt>
+                <dd>Ages 4–15, boys and girls</dd>
+              </div>
+              <div>
+                <dt>Football</dt>
+                <dd>Festival and tournament play, including UYFA kids' festivals</dd>
+              </div>
+              <div>
+                <dt>Phone</dt>
+                <dd><a href="tel:+256742777374">+256 742 777374</a></dd>
+              </div>
+            </dl>
+            <a class="btn btn-outline" href="#apply">Apply — Kampala</a>
+          </article>
+
+          <article class="loc">
+            <div class="loc-flag" aria-hidden="true">🇦🇺</div>
+            <h3>Adelaide, Australia</h3>
+            <p class="loc-tag">Australia registered &amp; compliant</p>
+            <p>Our Australian arm, run to Australian standards: qualified coaches, child safety standards, insurance
+              cover, and alignment with Australian sporting regulations. Safe, professional and inclusive.</p>
+            <dl class="loc-list">
+              <div>
+                <dt>Players</dt>
+                <dd>Ages 5–15, boys and girls</dd>
+              </div>
+              <div>
+                <dt>Standards</dt>
+                <dd>Child-safe, insured, regulation-aligned</dd>
+              </div>
+              <div>
+                <dt>Enquiries</dt>
+                <dd>Through the application form or Instagram</dd>
+              </div>
+            </dl>
+            <a class="btn btn-outline" href="#apply">Apply — Adelaide</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ GALLERY ============ -->
+    <section class="section section--paper" id="gallery">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">From the academy</p>
+          <h2>Matchdays, medals and the work in between</h2>
+          <p class="section-sub">Photographs from Ajente's own Instagram — squads, festivals and the academy's
+            tournament days in Kampala and Australia.</p>
+        </div>
+
+        <div class="gallery" id="gallery-grid">
+          <button class="shot" type="button" data-full="images/team-stadium.jpg" data-caption="The squad on matchday">
+            <img src="images/team-stadium.jpg" alt="Ajente squad lined up on the pitch" loading="lazy" width="361"
+              height="640">
+            <span class="shot-cap">Matchday squad</span>
+          </button>
+          <button class="shot" type="button" data-full="images/team-medals.jpg"
+            data-caption="Medals at a UYFA kids' festival">
+            <img src="images/team-medals.jpg" alt="Ajente players with medals at a UYFA festival" loading="lazy"
+              width="542" height="541">
+            <span class="shot-cap">Festival medals</span>
+          </button>
+          <button class="shot" type="button" data-full="images/coaches-players.jpg"
+            data-caption="Coaches and players together">
+            <img src="images/coaches-players.jpg" alt="Ajente coaches and players" loading="lazy" width="640"
+              height="640">
+            <span class="shot-cap">Coaches &amp; players</span>
+          </button>
+          <button class="shot" type="button" data-full="images/kampala-poster.jpg"
+            data-caption="Kampala — La Foret Muyenga Resort Gardens">
+            <img src="images/kampala-poster.jpg" alt="Ajente Soccer Academy Kampala poster" loading="lazy" width="360"
+              height="640">
+            <span class="shot-cap">Kampala sessions</span>
+          </button>
+          <button class="shot" type="button" data-full="images/kampala-cup.jpg"
+            data-caption="Agente Football Cup, IUEA Football Field, Kansanga">
+            <img src="images/kampala-cup.jpg" alt="Agente Football Cup poster, Kampala" loading="lazy" width="361"
+              height="640">
+            <span class="shot-cap">Agente Football Cup</span>
+          </button>
+          <button class="shot" type="button" data-full="images/australia-poster.jpg"
+            data-caption="Adelaide, Australia — developing skills, building futures">
+            <img src="images/australia-poster.jpg" alt="Ajente Soccer Academy Australia poster" loading="lazy"
+              width="360" height="640">
+            <span class="shot-cap">Adelaide, Australia</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ APPLY ============ -->
+    <section class="section section--dark" id="apply">
+      <div class="wrap apply-grid">
+        <div class="apply-copy">
+          <p class="kicker kicker--light">Admissions</p>
+          <h2>Apply for a place</h2>
+          <p>Tell us about the player and we will come back to you with session times, venue and the next intake for
+            your location. Places are grouped by age, so the more detail you give us, the faster we can place your
+            child.</p>
+
+          <ol class="steps">
+            <li><span>1</span>
+              <div><strong>Send the form</strong>
+                <p>Fill in the player's details and choose Kampala or Adelaide.</p>
+              </div>
+            </li>
+            <li><span>2</span>
+              <div><strong>We reply</strong>
+                <p>You get session times, venue and the fee for your age group.</p>
+              </div>
+            </li>
+            <li><span>3</span>
+              <div><strong>Trial session</strong>
+                <p>The player joins a session so the coaches can see them in the group.</p>
+              </div>
+            </li>
+            <li><span>4</span>
+              <div><strong>Welcome</strong>
+                <p>Kit, registration and the first training date are confirmed.</p>
+              </div>
+            </li>
+          </ol>
+
+          <div class="apply-contact">
+            <p><strong>Prefer to talk?</strong> Call or WhatsApp the Kampala academy on <a href="tel:+256742777374">+256
+                742 777374</a>, or message <a href="https://www.instagram.com/ajente_soccer_academy" target="_blank"
+                rel="noopener">@ajente_soccer_academy</a> on Instagram.</p>
+          </div>
+        </div>
+
+        <div class="apply-card">
+          <form id="applyForm" novalidate>
+            <div class="field">
+              <label for="playerName">Player's full name <span aria-hidden="true">*</span></label>
+              <input id="playerName" name="playerName" type="text" autocomplete="name" required
+                placeholder="e.g. Daniel Okello">
+              <p class="err" data-for="playerName"></p>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="playerAge">Player's age <span aria-hidden="true">*</span></label>
+                <input id="playerAge" name="playerAge" type="number" min="4" max="15" inputmode="numeric" required
+                  placeholder="4–15">
+                <p class="err" data-for="playerAge"></p>
+              </div>
+              <div class="field">
+                <label for="location">Academy <span aria-hidden="true">*</span></label>
+                <select id="location" name="location" required>
+                  <option value="">Choose…</option>
+                  <option value="Kampala, Uganda">Kampala, Uganda</option>
+                  <option value="Adelaide, Australia">Adelaide, Australia</option>
+                </select>
+                <p class="err" data-for="location"></p>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="position">Usual position</label>
+                <select id="position" name="position">
+                  <option value="">Not sure yet</option>
+                  <option>Goalkeeper</option>
+                  <option>Defender</option>
+                  <option>Midfielder</option>
+                  <option>Forward</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="experience">Experience</label>
+                <select id="experience" name="experience">
+                  <option value="">Choose…</option>
+                  <option>New to football</option>
+                  <option>Plays at school</option>
+                  <option>Plays for a club</option>
+                  <option>Academy / representative</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="guardian">Parent / guardian name <span aria-hidden="true">*</span></label>
+              <input id="guardian" name="guardian" type="text" required placeholder="Full name">
+              <p class="err" data-for="guardian"></p>
+            </div>
+
+            <div class="field">
+              <label for="phone">Contact phone <span aria-hidden="true">*</span></label>
+              <input id="phone" name="phone" type="tel" autocomplete="tel" required placeholder="+256 … or +61 …">
+              <p class="err" data-for="phone"></p>
+            </div>
+
+            <div class="field">
+              <label for="notes">Anything we should know?</label>
+              <textarea id="notes" name="notes" rows="3"
+                placeholder="Medical notes, preferred training days, previous clubs…"></textarea>
+            </div>
+
+            <button class="btn btn-gold btn-block" type="submit">Send application</button>
+            <p class="form-note">This form opens <strong>WhatsApp</strong> with your application written out and ready
+              to send to the academy. Nothing is submitted until you press send in WhatsApp.</p>
+            <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CONTACT ============ -->
+    <section class="section" id="contact">
+      <div class="wrap contact-grid">
+        <div>
+          <p class="kicker">Contact</p>
+          <h2>Come and see a session</h2>
+          <p>The quickest way to understand the academy is to watch a training session. Get in touch and we will tell
+            you when and where the next one is for your child's age group.</p>
+        </div>
+        <div class="contact-cards">
+          <a class="contact-card" href="tel:+256742777374">
+            <span class="cc-label">Kampala, Uganda</span>
+            <span class="cc-value">+256 742 777374</span>
+            <span class="cc-hint">Call or WhatsApp</span>
+          </a>
+          <a class="contact-card" href="https://www.instagram.com/ajente_soccer_academy" target="_blank" rel="noopener">
+            <span class="cc-label">Instagram</span>
+            <span class="cc-value">@ajente_soccer_academy</span>
+            <span class="cc-hint">Photos, fixtures and updates</span>
+          </a>
+          <div class="contact-card contact-card--static">
+            <span class="cc-label">Adelaide, Australia</span>
+            <span class="cc-value">Enquiries via the form</span>
+            <span class="cc-hint">We reply with session details</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <img class="footer-mark" src="images/logo.png" srcset="images/logo.png 1x, images/logo@2x.png 2x" width="76"
+          height="76" alt="Ajente Soccer Academy crest">
+        <div>
+          <p class="footer-name">AJENTE <span>Soccer Academy</span></p>
+          <p class="footer-tag">Developing skills. Building futures.</p>
+        </div>
+      </div>
+
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="#about">About</a>
+        <a href="#programmes">Programmes</a>
+        <a href="#highlights">Video Highlights</a>
+        <a href="#locations">Locations</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#apply">Apply</a>
+      </nav>
+
+      <div class="footer-meta">
+        <p>Kampala, Uganda · Adelaide, Australia</p>
+        <p>Parent academy of Red Sea Sport Academy International.</p>
+        <p class="footer-copy">© <span id="year">2026</span> Ajente Soccer Academy. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============ LIGHTBOX ============ -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer" hidden>
+    <button class="lb-close" id="lbClose" aria-label="Close viewer">×</button>
+    <button class="lb-prev" id="lbPrev" aria-label="Previous image">‹</button>
+    <figure class="lb-figure">
+      <img id="lbImage" src="" alt="">
+      <figcaption id="lbCaption"></figcaption>
+    </figure>
+    <button class="lb-next" id="lbNext" aria-label="Next image">›</button>
+  </div>
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SportsOrganization",
+  "name": "Ajente Soccer Academy",
+  "alternateName": "AjENTE Soccer Academy",
+  "sport": "Football",
+  "description": "Youth football academy for players aged 4 to 15, based in Kampala, Uganda and Adelaide, Australia. Parent academy of Red Sea Sport Academy International.",
+  "slogan": "Developing skills, building futures",
+  "telephone": "+256742777374",
+  "areaServed": ["Kampala, Uganda", "Adelaide, Australia"],
+  "sameAs": ["https://www.instagram.com/ajente_soccer_academy"]
+}
+</script>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
